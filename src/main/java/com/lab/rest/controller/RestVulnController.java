@@ -23,14 +23,14 @@ public class RestVulnController {
     @Autowired
     private JdbcTemplate jdbcTemplate;
 
-    // 1. SQL Injection (CORREGIDO: Consulta parametrizada)
+    
     @GetMapping("/users")
     public ResponseEntity<List<Map<String, Object>>> getUser(@RequestParam String username) {
         String sql = "SELECT id, username, role FROM users WHERE username = ?";
         return ResponseEntity.ok(jdbcTemplate.queryForList(sql, username));
     }
 
-    // 2. Cross-Site Scripting (CORREGIDO: Escapado HTML y cabecera CSP)
+    
     @GetMapping(value = "/greet", produces = MediaType.TEXT_HTML_VALUE)
     public ResponseEntity<String> greet(@RequestParam String name) {
         String safeName = (name != null) ? HtmlUtils.htmlEscape(name) : "";
@@ -40,7 +40,7 @@ public class RestVulnController {
                 .body(html);
     }
 
-    // 3. Server-Side Request Forgery (VULNERABLE)
+    
     @PostMapping("/fetch")
     public ResponseEntity<ApiMessage> fetchUrl(@RequestBody FetchRequest request) throws IOException {
         URL targetUrl = new URL(request.url());
@@ -57,7 +57,7 @@ public class RestVulnController {
         }
     }
 
-    // 4. Cross-Site Request Forgery (VULNERABLE)
+    
     @PostMapping("/users/password")
     public ResponseEntity<ApiMessage> changePassword(@RequestBody PasswordChangeRequest request) {
         String sql = "UPDATE users SET password = ? WHERE username = ?";
@@ -68,7 +68,7 @@ public class RestVulnController {
         return ResponseEntity.status(404).body(new ApiMessage("ERROR", "Usuario no encontrado"));
     }
 
-    // 5. Path Traversal (VULNERABLE)
+    
     @GetMapping("/files")
     public ResponseEntity<ApiMessage> readFile(@RequestParam String filename) throws IOException {
         String baseDir = "/tmp/docs/";
@@ -77,7 +77,7 @@ public class RestVulnController {
         return ResponseEntity.ok(new ApiMessage("OK", content));
     }
 
-    // 6. OS Command Injection (VULNERABLE)
+    
     @PostMapping("/network/ping")
     public ResponseEntity<ApiMessage> pingHost(@RequestBody PingRequest request) throws IOException {
         String os = System.getProperty("os.name").toLowerCase();
